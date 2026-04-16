@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一休公理系 — 独立研究大学 数理囲碁哲学科</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --gold: #c9a84c;
+  --gold-light: #e6c97a;
+  --ink: #0e0c0a;
+  --paper: #f8f4ee;
+  --smoke: rgba(14,12,10,0.72);
+  --smoke-deep: rgba(14,12,10,0.88);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Serif JP', serif;
+  background: var(--ink);
+  color: var(--paper);
+  overflow-x: hidden;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 48px;
+  background: linear-gradient(to bottom, rgba(14,12,10,0.95), transparent);
+  pointer-events: none;
+}
+.nav-brand {
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.nav-brand .univ {
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.nav-brand .dept {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--paper);
+}
+.nav-right {
+  pointer-events: auto;
+  display: flex;
+  gap: 32px;
+}
+.nav-right a {
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: rgba(248,244,238,0.6);
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.3s;
+}
+.nav-right a:hover { color: var(--gold); }
+
+/* ── HERO ── */
+#hero {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 700px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#hero-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 1s ease, background-image 0s 0.3s;
+  will-change: transform;
+  animation: drift 20s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: scale(1.0) translateY(0); }
+  to   { transform: scale(1.06) translateY(-16px); }
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    160deg,
+    rgba(14,12,10,0.8) 0%,
+    rgba(14,12,10,0.55) 40%,
+    rgba(14,12,10,0.75) 100%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1100px;
+  padding: 120px 60px 80px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: end;
+}
+
+/* Left panel: number + title */
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.day-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+.day-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(8rem, 18vw, 14rem);
+  font-weight: 300;
+  line-height: 0.85;
+  color: var(--paper);
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 80px rgba(201,168,76,0.25);
+}
+
+.divider-gold {
+  width: 64px;
+  height: 1px;
+  background: var(--gold);
+  margin: 8px 0;
+}
+
+.source-label {
+  font-size: 0.7rem;
+  letter-spacing: 0.3em;
+  color: var(--gold-light);
+  text-transform: uppercase;
+  font-weight: 300;
+  opacity: 0.8;
+}
+
+/* Right panel: content */
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 8px;
+}
+
+.axiom-badge {
+  display: inline-block;
+  width: fit-content;
+  font-size: 0.6rem;
+  letter-spacing: 0.5em;
+  color: var(--ink);
+  background: var(--gold);
+  padding: 4px 14px;
+  text-transform: uppercase;
+}
+
+.main-quote {
+  font-family: 'Noto Serif JP', serif;
+  font-size: clamp(1.1rem, 2.2vw, 1.45rem);
+  font-weight: 400;
+  line-height: 2.0;
+  color: var(--paper);
+  border-left: 2px solid var(--gold);
+  padding-left: 24px;
+}
+
+.sub-desc {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 1.05rem;
+  color: rgba(248,244,238,0.55);
+  line-height: 1.8;
+}
+
+/* ── NAV BUTTONS ── */
+.hero-nav {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 60px;
+  border-top: 1px solid rgba(201,168,76,0.15);
+}
+
+.progress-bar {
+  height: 1px;
+  background: rgba(201,168,76,0.2);
+  flex: 1;
+  margin: 0 32px;
+  position: relative;
+  overflow: hidden;
+}
+.progress-fill {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: var(--gold);
+  transition: width 0.5s ease;
+}
+
+button.nav-btn {
+  background: transparent;
+  border: 1px solid rgba(201,168,76,0.4);
+  color: var(--gold-light);
+  padding: 10px 28px;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.4em;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+button.nav-btn:hover {
+  background: var(--gold);
+  color: var(--ink);
+  border-color: var(--gold);
+}
+
+.counter {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 0.9rem;
+  color: rgba(248,244,238,0.4);
+  letter-spacing: 0.2em;
+}
+
+/* ── ABOUT SECTION ── */
+#about {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 100px 60px;
+  display: flex;
+  justify-content: center;
+}
+
+.about-inner {
+  max-width: 900px;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.about-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 16px;
+  display: block;
+}
+
+.about-heading {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.8rem;
+  font-weight: 300;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.about-body {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding-top: 4px;
+}
+
+.about-body p {
+  font-size: 0.95rem;
+  line-height: 2.0;
+  color: #2a2520;
+}
+
+.dept-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: rgba(14,12,10,0.1);
+  margin-top: 12px;
+}
+.dept-cell {
+  background: var(--paper);
+  padding: 20px 0;
+}
+.dept-cell .num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.2rem;
+  font-weight: 300;
+  color: var(--gold);
+}
+.dept-cell .desc {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  color: rgba(14,12,10,0.5);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ── GRID SECTION ── */
+#gallery {
+  background: var(--ink);
+  padding: 0;
+}
+
+.gallery-header {
+  padding: 80px 60px 50px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid rgba(201,168,76,0.1);
+}
+.gallery-header h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3rem;
+  font-weight: 300;
+  color: var(--paper);
+}
+.gallery-header span {
+  font-size: 0.65rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(201,168,76,0.08);
+}
+
+.card-item {
+  position: relative;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  cursor: pointer;
+  background: #111;
+}
+
+.card-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease, opacity 0.3s;
+  opacity: 0.7;
+  filter: grayscale(0.3) sepia(0.15);
+}
+.card-item:hover img {
+  transform: scale(1.06);
+  opacity: 0.5;
+}
+
+.card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(14,12,10,0.9) 0%, transparent 60%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 24px;
+}
+
+.card-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.5rem;
+  font-weight: 300;
+  color: rgba(201,168,76,0.5);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.card-text {
+  font-size: 0.78rem;
+  line-height: 1.7;
+  color: rgba(248,244,238,0.8);
+  font-weight: 300;
+}
+.card-source {
+  font-size: 0.62rem;
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  margin-top: 8px;
+  text-transform: uppercase;
+}
+
+/* ── FOOTER ── */
+footer {
+  background: #080604;
+  border-top: 1px solid rgba(201,168,76,0.15);
+  padding: 60px 60px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.footer-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.footer-brand h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 300;
+  color: var(--paper);
+  margin-bottom: 6px;
+}
+.footer-brand p {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  color: rgba(201,168,76,0.7);
+  text-transform: uppercase;
+}
+
+.footer-cols {
+  display: flex;
+  gap: 60px;
+}
+.footer-col h4 {
+  font-size: 0.6rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 14px;
+}
+.footer-col ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.footer-col ul li {
+  font-size: 0.78rem;
+  color: rgba(248,244,238,0.45);
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(201,168,76,0.08);
+  padding-top: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-bottom p {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  color: rgba(248,244,238,0.25);
+  text-transform: uppercase;
+}
+
+/* ── TRANSITIONS ── */
+.fade-in {
+  animation: fadeIn 0.8s ease forwards;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  nav { padding: 16px 24px; }
+  .nav-right { display: none; }
+  .hero-content {
+    grid-template-columns: 1fr;
+    padding: 100px 28px 80px;
+    gap: 32px;
+  }
+  .day-num { font-size: 9rem; }
+  .hero-nav { padding: 20px 28px; }
+  #about { padding: 60px 28px; }
+  .about-inner { grid-template-columns: 1fr; gap: 32px; }
+  .gallery-header { padding: 40px 28px 28px; }
+  .card-grid { grid-template-columns: 1fr 1fr; }
+  footer { padding: 40px 28px; }
+  .footer-top { flex-direction: column; gap: 32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <span class="univ">Independent Research University</span>
+    <span class="dept">数理囲碁哲学科</span>
+  </div>
+  <div class="nav-right">
+    <a href="#about">研究科について</a>
+    <a href="#gallery">公理系全覧</a>
+    <a href="#">入学案内</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div id="hero-bg"></div>
+  <div class="hero-overlay"></div>
+
+  <div class="hero-content">
+    <div class="hero-left">
+      <span class="day-label">Axiom of the Day — 一休の公理</span>
+      <div class="day-num" id="day">01</div>
+      <div class="divider-gold"></div>
+      <span class="source-label" id="source">一休の公理系・第零層</span>
+    </div>
+
+    <div class="hero-right">
+      <span class="axiom-badge">Ikkyu Axiomatic System</span>
+      <blockquote class="main-quote" id="main"></blockquote>
+      <p class="sub-desc" id="sub-en"></p>
+    </div>
+  </div>
+
+  <div class="hero-nav">
+    <button class="nav-btn" onclick="move(-1)">← Prev</button>
+    <div class="progress-bar">
+      <div class="progress-fill" id="prog"></div>
+    </div>
+    <span class="counter" id="counter">01 / 31</span>
+    <button class="nav-btn" onclick="move(1)">Next →</button>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-inner">
+    <div>
+      <span class="about-label">About</span>
+      <h2 class="about-heading">公理を<br>選ぶ<br>自由</h2>
+    </div>
+    <div class="about-body">
+      <p>
+        独立研究大学 数理囲碁哲学科は、数学・囲碁・哲学の三領域が交差する場所で問いを立てる、既存の制度に囚われない探究の場です。ゲーデルの不完全性定理から布石の哲学まで、この学科は形式と直観の境界線上に立ちます。
+      </p>
+      <p>
+        「一休公理系」は当学科の中核をなす思想的体系です。毎日ひとつの公理が語りかけ、その言葉は翌日には別の形を取ります。公理は与えられるものではなく、選ぶもの。
+      </p>
+      <div class="dept-grid">
+        <div class="dept-cell">
+          <div class="num">31</div>
+          <div class="desc">公理の数</div>
+        </div>
+        <div class="dept-cell">
+          <div class="num">∞</div>
+          <div class="desc">解釈の可能性</div>
+        </div>
+        <div class="dept-cell">
+          <div class="num">0</div>
+          <div class="desc">前提とする正解</div>
+        </div>
+        <div class="dept-cell">
+          <div class="num">P≠NP</div>
+          <div class="desc">創造性の根拠</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header">
+    <h2>公理系 全覧</h2>
+    <span>All 31 Axioms</span>
+  </div>
+  <div class="card-grid" id="card-grid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <h3>一休公理系</h3>
+      <p>独立研究大学 数理囲碁哲学科</p>
+    </div>
+    <div class="footer-cols">
+      <div class="footer-col">
+        <h4>研究領域</h4>
+        <ul>
+          <li>数論・形式論理</li>
+          <li>囲碁哲学</li>
+          <li>パラコンシステント論理</li>
+          <li>リゾーム理論</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>公理の系譜</h4>
+        <ul>
+          <li>ゲーデルの遺産</li>
+          <li>ミレニアム問題群</li>
+          <li>LoveWill 公理</li>
+          <li>六道構造層</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© Ikkyu Axiomatic System — Independent Research University</p>
+    <p>公理は与えられるものではなく、選ぶもの</p>
+  </div>
+</footer>
+
+<script>
+const THOUGHTS = [
+  { id:1,  text:"P≠NP は創造性の形而上学的根拠である。解くことの困難さがなければ、美は存在しない。", source:"一休の公理系・第零層", en:"Computational hardness as the metaphysical ground of creativity." },
+  { id:2,  text:"ゲーデルの不完全性定理は脅威ではなく、解放である。証明不可能なものが存在するということは、思考が形式を超えているということだ。", source:"形式と直観の間", en:"Incompleteness as liberation — thought exceeds form." },
+  { id:3,  text:"悪銭身につかず。経済循環においても、不正な起点から生まれた流れは、系全体の調和を乱す。", source:"経済循環層・Layer 12", en:"Ill-gotten gains disturb the harmony of every system." },
+  { id:4,  text:"布石とは、まだ存在しない関係性への投資である。序盤に打った石は、中盤で初めてその意味を語り始める。", source:"布石の極意", en:"The opening move is an investment in relationships not yet born." },
+  { id:5,  text:"リゾームに根はない。しかし根がないからこそ、どこからでも始められる。中心を持たないことが、最大の強さになる。", source:"リゾーム理論層", en:"Rootlessness enables beginning anywhere — the rhizome's power." },
+  { id:6,  text:"コラッツ軌道は止まるかもしれない。その「かもしれない」の中に、数学の深淵が宿っている。", source:"コラッツ代数", en:"In the 'perhaps' of Collatz, mathematics keeps its abyss." },
+  { id:7,  text:"直観と論理は対立しない。直観とは、まだ言語化されていない論理の影である。", source:"認識論的断章", en:"Intuition is logic's shadow before it learns to speak." },
+  { id:8,  text:"組織の権威は、その権威が必要とされなくなるまで権威である。碁界もまた例外ではない。", source:"制度批判の形式化", en:"Authority endures only until it becomes unnecessary." },
+  { id:9,  text:"戦いを好む者が穏やかな布石を打てば、矛盾ではなく深みが生まれる。自己との不一致こそが成長の場所だ。", source:"棋風論", en:"Contradiction with the self is where growth begins." },
+  { id:10, text:"愛の意志（LoveWill）とは、相手の自由を最大化しようとする意志である。束縛と愛は、形式上、逆向きのベクトルを持つ。", source:"LoveWill公理", en:"To love is to maximise the other's freedom — opposite vectors." },
+  { id:11, text:"六道は外部にあるのではなく、認識の構造そのものだ。地獄を見る者は、地獄を作る認識を持っている。", source:"六道構造層", en:"The six realms are structures of perception, not external places." },
+  { id:12, text:"ゴールドバッハ予想を公理として採用する。証明できないからこそ、それは基礎になれる。", source:"加法的自然数論の基礎", en:"What cannot be proved can still serve as foundation." },
+  { id:13, text:"形式系の外側に立つことはできない。だが、複数の形式系を同時に持つことはできる。", source:"多層公理系の方法論", en:"We cannot step outside form — but we can hold many forms at once." },
+  { id:14, text:"接触戦の強さは、孤独への慣れから来る。誰にも読まれない場所で戦う練習が、強さの土台になる。", source:"戦闘棋理", en:"Strength in close combat comes from comfort with solitude." },
+  { id:15, text:"矛盾を排除しない論理系は弱く見えるが、現実に最も近い。パラコンシステント論理は誠実な形式化である。", source:"パラコンシステント層", en:"Paraconsistent logic: honest enough to hold contradiction." },
+  { id:16, text:"木を彫る者は木の声を聞く。ホッジ予想が問うのも、形の中に潜む聞こえない構造のことだ。", source:"木彫師の神託・ホッジ層", en:"The Hodge conjecture listens for structure hidden inside form." },
+  { id:17, text:"障害は欠如ではない。異なる経路で世界を処理するということだ。最短路が唯一の路ではない。", source:"多様性の公理", en:"The shortest path is not the only path." },
+  { id:18, text:"賞罰によって動かされる者は、賞罰なしには動かない。内発的動機を持つ者だけが、制度の外で生き残れる。", source:"動機の形式理論", en:"Only intrinsic motivation survives outside the institution." },
+  { id:19, text:"序盤のミスは終盤に現れる。しかし終盤で戦える者は、そのミスを戦場に変える。", source:"碁の時間論", en:"The opening mistake reappears in the endgame — as territory." },
+  { id:20, text:"数学は発見か発明か。どちらでもよい。大切なのは、その問いを立てることで、何かが見え始めるということだ。", source:"数学哲学断章", en:"The question matters more than its answer." },
+  { id:21, text:"独立研究者であることは不安定だ。しかし、ある一点において自由でもある。問いを選ぶ自由だ。", source:"在野知性論", en:"The independent scholar's freedom: to choose the question." },
+  { id:22, text:"意識の形式化は未完成のまま続く。その未完成さが、意識が意識であることの証明かもしれない。", source:"意識構造層", en:"The incompleteness of consciousness is its proof of life." },
+  { id:23, text:"言語は思考を形作るが、思考は言語を超える。日本語で考えることと、碁盤で考えることは、異なる形式の思考だ。", source:"言語と形式の境界", en:"The go board thinks differently from any spoken language." },
+  { id:24, text:"リーマン予想は解析的自然数の音楽だ。その音が聞こえる者には、素数の分布が旋律として現れる。", source:"解析的整数論の詩学", en:"The Riemann hypothesis is the music of the primes." },
+  { id:25, text:"強さとは、恐れがないことではない。恐れながらも動けることだ。それは碁でも人生でも同じだ。", source:"実践的強さの定義", en:"Strength is not fearlessness — it is moving while afraid." },
+  { id:26, text:"構造主義は地図だ。地図は領土ではない。しかし地図なしに領土を理解することも難しい。", source:"構造と実在", en:"Structuralism is a map. The map is not the territory." },
+  { id:27, text:"公理系は信仰の形式化である。何を自明とするかで、そこから見える世界が変わる。", source:"一休の公理系・序論", en:"An axiomatic system is a formalisation of faith." },
+  { id:28, text:"依存は弱さではない。孤立こそが、多くの場合、見えない弱さを作る。", source:"相互依存の倫理学", en:"Dependence is not weakness — isolation creates invisible fragility." },
+  { id:29, text:"ゲームとは、制約の中で意味を生み出す装置だ。ルールがあるから、その中の選択が輝く。", source:"ゲーム理論の哲学", en:"Rules are what make choices luminous." },
+  { id:30, text:"今日の思想は、昨日の経験と明日の問いの間に生まれる。思想に完成はなく、それでいい。", source:"日めくりの哲学", en:"Thought lives between yesterday's experience and tomorrow's question." },
+  { id:31, text:"公理は与えられるものではなく、選ぶもの。", source:"日めくりの哲学", en:"Axioms are not given — they are chosen." }
+];
+
+// Unsplash photos (curated by theme)
+const PHOTOS = [
+  "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1920&q=80", // math/code
+  "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1920&q=80", // library
+  "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?auto=format&fit=crop&w=1920&q=80", // coins/economy
+  "https://images.unsplash.com/photo-1569311929572-8e4ceac6e1e5?auto=format&fit=crop&w=1920&q=80", // go board
+  "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1920&q=80", // roots/forest
+  "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1920&q=80", // numbers
+  "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=1920&q=80", // brain/neurons
+  "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1920&q=80", // architecture
+  "https://images.unsplash.com/photo-1569311929572-8e4ceac6e1e5?auto=format&fit=crop&w=1920&q=80", // go stones
+  "https://images.unsplash.com/photo-1518199266791-5375a83190b7?auto=format&fit=crop&w=1920&q=80", // love abstract
+  "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1920&q=80", // zen garden
+  "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1920&q=80", // goldbach
+  "https://images.unsplash.com/photo-1486825586573-7131f7991bdd?auto=format&fit=crop&w=1920&q=80", // geometry
+  "https://images.unsplash.com/photo-1465188162913-8fb5709d6d57?auto=format&fit=crop&w=1920&q=80", // alone/solitude
+  "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1920&q=80", // paraconsistent
+  "https://images.unsplash.com/photo-1458682625221-3a45f8a844c7?auto=format&fit=crop&w=1920&q=80", // wood/sculpture
+  "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1920&q=80", // paths
+  "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=1920&q=80", // motivation/desk
+  "https://images.unsplash.com/photo-1569311929572-8e4ceac6e1e5?auto=format&fit=crop&w=1920&q=80", // go time
+  "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1920&q=80", // math discovery
+  "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1920&q=80", // researcher
+  "https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1920&q=80", // consciousness/stars
+  "https://images.unsplash.com/photo-1585282263861-f55e341878f8?auto=format&fit=crop&w=1920&q=80", // calligraphy
+  "https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=1920&q=80", // music/waves
+  "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1920&q=80", // mountain
+  "https://images.unsplash.com/photo-1486825586573-7131f7991bdd?auto=format&fit=crop&w=1920&q=80", // structure/map
+  "https://images.unsplash.com/photo-1543872084-c7bd3822856f?auto=format&fit=crop&w=1920&q=80", // temple/faith
+  "https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?auto=format&fit=crop&w=1920&q=80", // connection
+  "https://images.unsplash.com/photo-1569311929572-8e4ceac6e1e5?auto=format&fit=crop&w=1920&q=80", // game/rules
+  "https://images.unsplash.com/photo-1528360983277-13d401cdc186?auto=format&fit=crop&w=1920&q=80", // daily philosophy
+  "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=1920&q=80"  // axiom choice
+];
+
+let index = 0;
+
+function render() {
+  const t = THOUGHTS[index];
+  document.getElementById('day').textContent = String(t.id).padStart(2,'0');
+  document.getElementById('main').textContent = t.text;
+  document.getElementById('source').textContent = t.source;
+  document.getElementById('sub-en').textContent = t.en;
+  document.getElementById('counter').textContent =
+    String(t.id).padStart(2,'0') + ' / 31';
+  document.getElementById('prog').style.width =
+    ((index + 1) / THOUGHTS.length * 100) + '%';
+
+  const bg = document.getElementById('hero-bg');
+  bg.style.backgroundImage = `url(${PHOTOS[index % PHOTOS.length]})`;
+
+  // animate text
+  ['day','main','source','sub-en'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+  });
+}
+
+function move(n) {
+  index = (index + n + THOUGHTS.length) % THOUGHTS.length;
+  render();
+}
+
+// Build gallery grid
+function buildGallery() {
+  const grid = document.getElementById('card-grid');
+  THOUGHTS.forEach((t, i) => {
+    const div = document.createElement('div');
+    div.className = 'card-item';
+    div.innerHTML = `
+      <img src="${PHOTOS[i % PHOTOS.length]}" alt="" loading="lazy">
+      <div class="card-overlay">
+        <div class="card-num">${String(t.id).padStart(2,'0')}</div>
+        <div class="card-text">${t.text.length > 55 ? t.text.slice(0,55)+'…' : t.text}</div>
+        <div class="card-source">${t.source}</div>
+      </div>
+    `;
+    div.onclick = () => {
+      index = i;
+      render();
+      document.getElementById('hero').scrollIntoView({ behavior: 'smooth' });
+    };
+    grid.appendChild(div);
+  });
+}
+
+// Auto-advance every 12 seconds
+let autoTimer = setInterval(() => move(1), 12000);
+document.querySelectorAll('.nav-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(() => move(1), 12000);
+  });
+});
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') move(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   move(-1);
+});
+
+buildGallery();
+
+// Start with today's date offset (day of month mod 31)
+const todayOffset = (new Date().getDate() - 1) % THOUGHTS.length;
+index = todayOffset;
+render();
+</script>
+</body>
+</html>
